@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+
+  <!-- PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WorkshopCapture">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#01696f" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Workshop observation capture tool — mobile-first, offline-ready">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2301696f'/%3E%3Crect x='96' y='140' width='320' height='40' rx='20' fill='white' opacity='.9'/%3E%3Crect x='96' y='220' width='200' height='40' rx='20' fill='white' opacity='.7'/%3E%3Crect x='96' y='300' width='260' height='40' rx='20' fill='white' opacity='.9'/%3E%3Ccircle cx='380' cy='356' r='60' fill='white' opacity='.95'/%3E%3Cpath d='M355 356l22 22 35-35' stroke='%2301696f' stroke-width='16' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="manifest" id="pwa-manifest">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>WorkshopCapture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root,[data-theme="light"]{
+  --bg:#f7f6f2;--surf:#f9f8f5;--surf2:#fbfbf9;--off:#f3f0ec;--dyn:#e6e4df;
+  --div:#dcd9d5;--bdr:#d4d1ca;
+  --txt:#28251d;--mut:#7a7974;--fnt:#bab9b4;
+  --pri:#01696f;--prih:#0c4e54;--prihl:#cedcd8;
+  --suc:#437a22;--suchl:#d4dfcc;
+  --err:#a12c7b;--errhl:#e0ced7;
+  --wrn:#964219;--wrnhl:#ddcfc6;
+  --inf:#006494;--infhl:#c6d8e4;
+  --shsm:0 1px 2px rgba(0,0,0,.06);--shmd:0 4px 12px rgba(0,0,0,.08);--shlg:0 12px 32px rgba(0,0,0,.12);
+  --rsm:.375rem;--rmd:.5rem;--rlg:.75rem;--rxl:1rem;--rfl:9999px;
+  --tr:200ms cubic-bezier(.16,1,.3,1);
+  --xs:.75rem;--sm:.875rem;--base:1rem;--lg:1.25rem;--xl:1.75rem;
+  --ff:"Inter","Helvetica Neue",sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --bg:#171614;--surf:#1c1b19;--surf2:#201f1d;--off:#1d1c1a;--dyn:#2d2c2a;
+  --div:#262523;--bdr:#393836;
+  --txt:#cdccca;--mut:#797876;--fnt:#5a5957;
+  --pri:#4f98a3;--prih:#227f8b;--prihl:#313b3b;
+  --suc:#6daa45;--suchl:#3a4435;
+  --err:#d163a7;--errhl:#4c3d46;
+  --wrn:#bb653b;--wrnhl:#564942;
+  --inf:#5591c7;--infhl:#3a4550;
+  --shsm:0 1px 2px rgba(0,0,0,.25);--shmd:0 4px 12px rgba(0,0,0,.35);--shlg:0 12px 32px rgba(0,0,0,.45);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:none;text-size-adjust:none}
+body{min-height:100dvh;font-family:var(--ff);font-size:var(--base);color:var(--txt);background:var(--bg);overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+input,button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--pri);outline-offset:3px;border-radius:var(--rsm)}
+textarea{resize:vertical}
+
+/* ROLE GATE */
+.gate{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;background:var(--bg)}
+.gate-card{background:var(--surf);border:1px solid var(--div);border-radius:var(--rxl);box-shadow:var(--shlg);padding:2rem 1.5rem;width:100%;max-width:400px;text-align:center}
+.gate-logo{margin:0 auto 1.25rem}
+.gate h1{font-size:var(--xl);font-weight:700;margin-bottom:.4rem}
+.gate p{font-size:var(--sm);color:var(--mut);margin-bottom:1.75rem}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
+.role-btn{display:flex;flex-direction:column;align-items:center;gap:.625rem;padding:1.25rem .75rem;border-radius:var(--rlg);border:2px solid var(--bdr);background:var(--off);min-height:44px;transition:border-color var(--tr),background var(--tr)}
+.role-btn:active{transform:scale(.97);border-color:var(--pri);background:var(--prihl)}
+.role-btn strong{font-size:var(--sm);color:var(--txt)}
+.role-btn span{font-size:var(--xs);color:var(--mut);line-height:1.4;text-align:center}
+
+/* APP SHELL */
+.app{display:none;flex-direction:column;min-height:100dvh}
+.app.visible{display:flex}
+.topbar{position:sticky;top:0;z-index:200;background:var(--surf);border-bottom:1px solid var(--div);box-shadow:var(--shsm);padding-top:var(--sat)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.625rem 1rem}
+.logo-row{display:flex;align-items:center;gap:.625rem}
+.logo-mark{flex-shrink:0;width:32px;height:32px}
+.logo-name{font-size:var(--base);font-weight:700;line-height:1.2;color:var(--txt)}
+.logo-sub{font-size:10px;color:var(--mut)}
+.topbar-right{display:flex;align-items:center;gap:.5rem}
+.role-chip{font-size:10px;font-weight:700;padding:.2rem .6rem;border-radius:var(--rfl);text-transform:uppercase;letter-spacing:.04em}
+.chip-p{background:var(--prihl);color:var(--pri)}
+.chip-f{background:var(--wrnhl);color:var(--wrn)}
+.icon-btn{min-width:40px;min-height:40px;border-radius:var(--rmd);display:flex;align-items:center;justify-content:center;color:var(--mut);border:1px solid var(--bdr);background:var(--surf2);transition:background var(--tr)}
+.icon-btn:active{background:var(--off)}
+.switch-btn{font-size:11px;font-weight:700;padding:0 .625rem;min-width:52px}
+
+/* Desktop tabs */
+.dtabs{display:none;background:var(--surf);border-bottom:1px solid var(--div)}
+.dtabs-inner{max-width:680px;margin-inline:auto;padding-inline:1.5rem;display:flex}
+.dtab{padding:.75rem 1.25rem;font-size:var(--sm);font-weight:500;color:var(--mut);border-bottom:2px solid transparent;transition:color var(--tr),border-color var(--tr)}
+.dtab.active{color:var(--pri);border-bottom-color:var(--pri)}
+.dtab-n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:var(--rfl);background:var(--prihl);color:var(--pri);font-size:10px;font-weight:700;margin-left:.4rem}
+
+/* App body */
+.app-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(72px + var(--sab))}
+.page{display:none;padding:1rem}
+.page.active{display:block}
+
+/* Bottom nav */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--surf);border-top:1px solid var(--div);box-shadow:0 -2px 12px rgba(0,0,0,.06);display:flex;padding-bottom:var(--sab)}
+.nbtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;padding:.625rem .5rem;color:var(--mut);font-size:10px;font-weight:500;min-height:56px;position:relative;-webkit-tap-highlight-color:transparent;transition:color var(--tr)}
+.nbtn:active{background:var(--off)}
+.nbtn.active{color:var(--pri)}
+.nbtn-badge{position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:var(--rfl);background:var(--pri);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* Cards */
+.card{background:var(--surf);border:1px solid var(--div);border-radius:var(--rxl);box-shadow:var(--shsm);overflow:hidden;margin-bottom:1rem}
+.card-hdr{padding:1rem;border-bottom:1px solid var(--div);background:var(--off)}
+.card-hdr h2{font-size:var(--lg);font-weight:700;margin-bottom:.2rem}
+.card-hdr p{font-size:var(--xs);color:var(--mut)}
+.card-body{padding:1rem}
+.card-foot{padding:.875rem 1rem;border-top:1px solid var(--div);background:var(--off);display:flex;gap:.625rem;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+
+/* Form */
+.field{display:flex;flex-direction:column;gap:.375rem;margin-bottom:.875rem}
+.field:last-child{margin-bottom:0}
+.field label{font-size:var(--sm);font-weight:600;color:var(--txt)}
+.req{color:var(--err);margin-left:2px}
+.field input,.field select,.field textarea{padding:.75rem 1rem;border:1px solid var(--bdr);border-radius:var(--rmd);background:var(--surf2);font-size:var(--base);min-height:48px;width:100%;transition:border-color var(--tr),box-shadow var(--tr);-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(1,105,111,.15)}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7974' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem}
+.field textarea{min-height:90px;line-height:1.5}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+@media(max-width:360px){.frow{grid-template-columns:1fr}}
+
+/* Name banner */
+.nbanner{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;background:var(--prihl);border:1px solid rgba(1,105,111,.2);border-radius:var(--rlg);padding:.875rem 1rem;margin-bottom:1rem}
+.nbanner label{font-size:var(--sm);font-weight:600;color:var(--prih);white-space:nowrap}
+.nbanner input{flex:1;min-width:140px;padding:.5rem .875rem;border:1px solid rgba(1,105,111,.3);border-radius:var(--rmd);background:var(--surf);font-size:var(--sm);min-height:44px}
+.nbanner input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(1,105,111,.15)}
+
+/* Photos */
+.pdrop{border:2px dashed var(--bdr);border-radius:var(--rlg);padding:1.5rem 1rem;text-align:center;cursor:pointer;background:var(--off);min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;transition:border-color var(--tr),background var(--tr)}
+.pdrop:active,.pdrop.over{border-color:var(--pri);background:var(--prihl)}
+.pdrop p{font-size:var(--sm);color:var(--mut)}
+.pdrop small{font-size:var(--xs);color:var(--fnt)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.75rem}
+@media(max-width:400px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+.pthumb{position:relative;aspect-ratio:1;border-radius:var(--rmd);overflow:hidden;border:1px solid var(--bdr);background:var(--off)}
+.pthumb img{width:100%;height:100%;object-fit:cover}
+.prm{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:var(--rfl);background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.prm:active{background:rgba(0,0,0,.9)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.25rem;border-radius:var(--rmd);font-size:var(--sm);font-weight:600;min-height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;border:none;transition:opacity var(--tr),background var(--tr)}
+.btn:active{opacity:.8}
+.btn-primary{background:var(--pri);color:#fff}
+.btn-success{background:var(--suc);color:#fff}
+.btn-warn{background:var(--wrn);color:#fff}
+.btn-ghost{background:transparent;color:var(--mut);border:1.5px solid var(--bdr)}
+.btn-ghost:active{background:var(--off)}
+.btn-danger{background:var(--errhl);color:var(--err)}
+.btn-danger:active{background:var(--err);color:#fff}
+.btn-full{width:100%}
+.btn-sm{padding:.5rem .875rem;min-height:38px;font-size:var(--xs)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.625rem;margin-bottom:1rem}
+@media(min-width:420px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surf);border:1px solid var(--div);border-radius:var(--rlg);padding:.875rem 1rem;box-shadow:var(--shsm)}
+.sv{font-size:var(--xl);font-weight:800;color:var(--pri);line-height:1}
+.sl{font-size:var(--xs);color:var(--mut);margin-top:.25rem;text-transform:uppercase;letter-spacing:.04em}
+
+/* Record cards */
+.rcard{background:var(--surf);border:1px solid var(--div);border-radius:var(--rlg);box-shadow:var(--shsm);padding:1rem;margin-bottom:.75rem}
+.rtop{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:.625rem}
+.rref{font-size:var(--xs);font-weight:700;color:var(--pri)}
+.rdate{font-size:var(--xs);color:var(--mut)}
+.rpname{font-size:var(--xs);font-weight:600;color:var(--wrn);margin-bottom:.2rem}
+.robs{font-size:var(--sm);color:var(--txt);line-height:1.5;margin-bottom:.625rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rchips{display:flex;flex-wrap:wrap;gap:.375rem;margin-bottom:.625rem}
+.chip{font-size:10px;font-weight:600;padding:.2rem .6rem;border-radius:var(--rfl);text-transform:uppercase;letter-spacing:.03em}
+.c-cat{background:var(--infhl);color:var(--inf)}
+.c-hi{background:var(--errhl);color:var(--err)}
+.c-md{background:var(--wrnhl);color:var(--wrn)}
+.c-lo{background:var(--suchl);color:var(--suc)}
+.c-open{background:var(--prihl);color:var(--pri)}
+.c-ip{background:var(--wrnhl);color:var(--wrn)}
+.c-cl{background:var(--suchl);color:var(--suc)}
+.c-oh{background:var(--off);color:var(--mut)}
+.rfoot{display:flex;align-items:center;justify-content:space-between;padding-top:.625rem;border-top:1px solid var(--div);margin-top:.625rem}
+.rphotos{display:flex;gap:.25rem}
+.rpt{width:32px;height:32px;border-radius:var(--rsm);object-fit:cover;border:1px solid var(--bdr)}
+.ract{display:flex;gap:.375rem}
+
+/* Empty */
+.empty{text-align:center;padding:3rem 1.5rem;color:var(--mut)}
+.empty svg{margin:0 auto .875rem;color:var(--fnt)}
+.empty p{font-size:var(--sm);max-width:28ch;margin:0 auto;line-height:1.5}
+
+/* Export info */
+.einfo{background:var(--infhl);border:1px solid rgba(0,100,148,.2);border-radius:var(--rlg);padding:1rem;margin-bottom:1rem;font-size:var(--sm);color:var(--txt)}
+.einfo ol{padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem}
+.einfo strong{color:var(--inf)}
+
+/* Import */
+.idrop{border:2px dashed var(--bdr);border-radius:var(--rlg);padding:2rem 1rem;text-align:center;cursor:pointer;background:var(--off);transition:border-color var(--tr),background var(--tr)}
+.idrop:active,.idrop.over{border-color:var(--pri);background:var(--prihl)}
+.idrop p{font-size:var(--sm);color:var(--mut);margin-top:.375rem}
+.ifile{display:flex;align-items:center;gap:.625rem;background:var(--off);border:1px solid var(--div);border-radius:var(--rmd);padding:.625rem .875rem;margin-top:.5rem;font-size:var(--sm)}
+.ifname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ifcount{color:var(--suc);font-weight:700;white-space:nowrap;font-size:var(--xs)}
+.iferr{color:var(--err);font-size:var(--xs)}
+.mbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding-top:.875rem;margin-top:.875rem;border-top:1px solid var(--div)}
+.minfo{font-size:var(--sm);color:var(--mut)}
+.minfo strong{color:var(--txt)}
+
+/* Modal (bottom sheet) */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--tr)}
+.modal-ov.open{opacity:1;pointer-events:all}
+.modal-sheet{background:var(--surf);border-radius:var(--rxl) var(--rxl) 0 0;width:100%;max-width:600px;max-height:90dvh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform var(--tr);padding-bottom:var(--sab)}
+.modal-ov.open .modal-sheet{transform:translateY(0)}
+.modal-drag{width:36px;height:4px;background:var(--bdr);border-radius:var(--rfl);margin:.75rem auto .5rem}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:.625rem 1rem .875rem;border-bottom:1px solid var(--div);flex-shrink:0}
+.modal-hdr h3{font-size:var(--lg);font-weight:700}
+.modal-body{padding:1rem;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+.dr{display:flex;flex-direction:column;gap:.125rem;padding:.625rem 0;border-bottom:1px solid var(--div);font-size:var(--sm)}
+.dr:last-child{border-bottom:none}
+.dl{font-size:var(--xs);font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.dv{color:var(--txt);line-height:1.5}
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.625rem;margin-top:.875rem}
+.mgrid img{border-radius:var(--rmd);width:100%;aspect-ratio:1;object-fit:cover}
+
+/* Toast */
+.toast-wrap{position:fixed;bottom:calc(80px + var(--sab));left:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{display:flex;align-items:center;gap:.625rem;padding:.75rem 1rem;border-radius:var(--rlg);font-size:var(--sm);font-weight:600;box-shadow:var(--shlg);pointer-events:all;animation:tIn .3s cubic-bezier(.16,1,.3,1)}
+.toast.success{background:var(--suc);color:#fff}
+.toast.error{background:var(--err);color:#fff}
+.toast.info{background:var(--inf);color:#fff}
+@keyframes tIn{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes tOut{from{transform:translateY(0);opacity:1}to{transform:translateY(16px);opacity:0}}
+.toast.out{animation:tOut .2s ease-in forwards}
+
+/* Desktop */
+@media(min-width:640px){
+  .app-body{padding-bottom:0}
+  .bnav{display:none}
+  .dtabs{display:block}
+  .page{max-width:680px;margin-inline:auto;padding:1.5rem}
+  .modal-ov{align-items:center}
+  .modal-sheet{border-radius:var(--rxl);max-height:85dvh;width:calc(100% - 2rem);max-width:560px}
+  .modal-drag{display:none}
+  .toast-wrap{bottom:1.5rem;left:auto;right:1.5rem;max-width:360px}
+}
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="tw"></div>
+
+<!-- MODAL -->
+<div class="modal-ov" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-sheet">
+    <div class="modal-drag"></div>
+    <div class="modal-hdr">
+      <h3 id="mTitle">Entry Detail</h3>
+      <button class="icon-btn" id="mClose" aria-label="Close" style="width:36px;height:36px;min-width:36px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- ===== ROLE GATE ===== -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <svg class="gate-logo" width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <rect width="52" height="52" rx="12" fill="#01696f"/>
+      <rect x="10" y="14" width="32" height="4" rx="2" fill="white" opacity=".9"/>
+      <rect x="10" y="22" width="20" height="4" rx="2" fill="white" opacity=".7"/>
+      <rect x="10" y="30" width="26" height="4" rx="2" fill="white" opacity=".9"/>
+      <circle cx="38" cy="36" r="6" fill="white" opacity=".95"/>
+      <path d="M35.5 36l2 2 3.5-3.5" stroke="#01696f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>WorkshopCapture</h1>
+    <p>Who are you today?</p>
+    <div class="role-grid">
+      <button class="role-btn" id="btnParticipant">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#01696f" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <strong>Participant</strong>
+        <span>Add observations and export data</span>
+      </button>
+      <button class="role-btn" id="btnFacilitator">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#964219" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M7 8h2M11 8h6M7 11h4M13 11h4"/></svg>
+        <strong>Facilitator</strong>
+        <span>Merge files and export Excel</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PARTICIPANT APP ===== -->
+<div class="app" id="appP">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="logo-row">
+        <svg class="logo-mark" viewBox="0 0 52 52" fill="none"><rect width="52" height="52" rx="12" fill="#01696f"/><rect x="10" y="14" width="32" height="4" rx="2" fill="white" opacity=".9"/><rect x="10" y="22" width="20" height="4" rx="2" fill="white" opacity=".7"/><rect x="10" y="30" width="26" height="4" rx="2" fill="white" opacity=".9"/><circle cx="38" cy="36" r="6" fill="white" opacity=".95"/><path d="M35.5 36l2 2 3.5-3.5" stroke="#01696f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><div class="logo-name">WorkshopCapture</div><div class="logo-sub">Participant</div></div>
+      </div>
+      <div class="topbar-right">
+        <span class="role-chip chip-p">Participant</span>
+        <button class="icon-btn switch-btn" id="pSwitch">Switch</button>
+        <button class="icon-btn" id="pTheme" aria-label="Toggle theme" style="width:40px;height:40px"></button>
+      </div>
+    </div>
+    <div class="dtabs">
+      <div class="dtabs-inner">
+        <button class="dtab active" id="pdt0">Add Entry</button>
+        <button class="dtab" id="pdt1">My Records <span class="dtab-n" id="pBadgeD">0</span></button>
+        <button class="dtab" id="pdt2">Export</button>
+      </div>
+    </div>
+  </div>
+  <div class="app-body" id="pBody">
+    <!-- ADD ENTRY -->
+    <div class="page active" id="p-entry">
+      <div class="nbanner">
+        <label for="pName">Your name:</label>
+        <input type="text" id="pName" placeholder="e.g. Rahul Sharma" autocomplete="name">
+      </div>
+      <div class="card">
+        <div class="card-hdr"><h2>New Entry</h2><p>Fill observation and attach up to 4 photos</p></div>
+        <div class="card-body">
+          <div class="frow">
+            <div class="field"><label for="pd">Date <span class="req">*</span></label><input type="date" id="pd" required></div>
+            <div class="field"><label for="pcat">Models <span class="req">*</span></label>
+              <select id="pcat" required>
+                <option value="">-- Select --</option>
+                <option>Model 1</option>
+                <option>Model 2</option>
+                <option>Model 3</option>
+                <option>Model 4</option>
+                <option>Model 5</option>
+                <option>Model 6</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="ploc">Location / Area <span class="req">*</span></label><input type="text" id="ploc" placeholder="e.g. Assembly line / cell / station" required></div>
+          <div class="field"><label for="pobs">Idea Details <span class="req">*</span></label><textarea id="pobs" rows="3" placeholder="Describe your idea in detail..." required></textarea></div>
+          <div class="field"><label for="proot">Basis of Idea / Benchmark</label><textarea id="proot" rows="2" placeholder="e.g. competitor benchmark, plant visit, data analysis..."></textarea></div>
+          <div class="frow">
+            <div class="field"><label for="ppri">Part Category</label>
+              <select id="ppri"><option value="">--</option><option>Category 1</option><option>Category 2</option><option>Category 3</option><option>Category 4</option><option>Other</option></select>
+            </div>
+            <div class="field"><label for="psta">Ease of Implementation</label>
+              <select id="psta"><option value="">--</option><option>Low</option><option>Medium</option><option>High</option></select>
+            </div>
+          </div>
+          
+          <div class="field"><label for="pref">Idea ID</label><input type="text" id="pref" placeholder="IDEA-001"></div>
+          <div class="field"><label for="prec">Design Change Requirement</label>
+              <select id="prec">
+                <option value="">-- Select Timeline --</option>
+                <option>Immediate</option>
+                <option>3 Months</option>
+                <option>6 Months</option>
+                <option>9 Months</option>
+                <option>1 Year</option>
+                <option>2 Years</option>
+                <option>3 Years</option>
+                <option>3+ Years</option>
+              </select>
+            </div>
+          <div class="field">
+            <label>Photos (max 4)</label>
+            <div class="pdrop" id="pDrop" role="button" tabindex="0" aria-label="Upload photos">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:#bab9b4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p>Tap to upload or <strong style="color:#01696f">drag and drop</strong></p>
+              <p><small>PNG, JPG, WEBP - max 4 photos - 10MB each</small></p>
+            </div>
+            <input type="file" id="pPhIn" accept="image/*" multiple capture="environment" style="display:none">
+            <div class="pgrid" id="pPhGrid"></div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <button class="btn btn-ghost btn-sm" id="pClearBtn">Clear</button>
+          <button class="btn btn-primary" id="pSaveBtn" style="flex:1;max-width:200px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Entry
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- MY RECORDS -->
+    <div class="page" id="p-records">
+      <div class="stats" id="pStats"></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:.75rem">
+        <button class="btn btn-ghost btn-sm" id="pClearAll">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg> Clear All
+        </button>
+      </div>
+      <div id="pList"></div>
+    </div>
+    <!-- EXPORT -->
+    <div class="page" id="p-export">
+      <div class="card">
+        <div class="card-hdr"><h2>Export Your Data</h2><p>Share your JSON file with the facilitator</p></div>
+        <div class="card-body">
+          <div class="einfo">
+            <ol>
+              <li>Make sure your <strong>name</strong> is entered on the Add Entry page</li>
+              <li>Tap <strong>Export My Data (JSON)</strong> below</li>
+              <li>Send the .json file via <strong>WhatsApp, email or shared folder</strong></li>
+              <li>Facilitator merges all files into one Master Excel</li>
+            </ol>
+          </div>
+          <p style="font-size:var(--sm);color:var(--mut);margin-bottom:1rem">File: <strong id="expFn">participant_workshop.json</strong></p>
+          <button class="btn btn-warn btn-full" id="pExportBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export My Data (JSON)
+          </button>
+          <p id="pExpCount" style="font-size:var(--xs);color:var(--mut);text-align:center;margin-top:.75rem"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Bottom Nav -->
+  <nav class="bnav" id="pBnav">
+    <button class="nbtn active" id="pnb0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Add Entry
+    </button>
+    <button class="nbtn" id="pnb1">
+      <span class="nbtn-badge" id="pBadge" style="display:none">0</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Records
+    </button>
+    <button class="nbtn" id="pnb2">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export
+    </button>
+  </nav>
+</div>
+
+<!-- ===== FACILITATOR APP ===== -->
+<div class="app" id="appF">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="logo-row">
+        <svg class="logo-mark" viewBox="0 0 52 52" fill="none"><rect width="52" height="52" rx="12" fill="#964219"/><rect x="10" y="14" width="32" height="4" rx="2" fill="white" opacity=".9"/><rect x="10" y="22" width="20" height="4" rx="2" fill="white" opacity=".7"/><rect x="10" y="30" width="26" height="4" rx="2" fill="white" opacity=".9"/><circle cx="38" cy="36" r="6" fill="white" opacity=".95"/><path d="M36 36h4M38 34v4" stroke="#964219" stroke-width="2" stroke-linecap="round"/></svg>
+        <div><div class="logo-name">WorkshopCapture</div><div class="logo-sub">Facilitator</div></div>
+      </div>
+      <div class="topbar-right">
+        <span class="role-chip chip-f">Facilitator</span>
+        <button class="icon-btn switch-btn" id="fSwitch">Switch</button>
+        <button class="icon-btn" id="fTheme" aria-label="Toggle theme" style="width:40px;height:40px"></button>
+      </div>
+    </div>
+    <div class="dtabs">
+      <div class="dtabs-inner">
+        <button class="dtab active" id="fdt0">Import Files <span class="dtab-n" id="fFileBD">0</span></button>
+        <button class="dtab" id="fdt1">Merged Records <span class="dtab-n" id="fBadgeD">0</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="app-body">
+    <!-- IMPORT -->
+    <div class="page active" id="f-import">
+      <div class="card">
+        <div class="card-hdr"><h2>Import Files</h2><p>Collect JSON files from all participants</p></div>
+        <div class="card-body">
+          <div class="einfo">
+            <ol>
+              <li>Ask each participant to tap <strong>Export My Data (JSON)</strong></li>
+              <li>Collect all <strong>.json</strong> files via WhatsApp, email or shared folder</li>
+              <li>Drop or select all files below at once</li>
+              <li>Tap <strong>Export Master Excel</strong> to get the full workbook</li>
+            </ol>
+          </div>
+          <div class="idrop" id="fDrop" role="button" tabindex="0">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto;color:#bab9b4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p><strong style="color:#01696f">Tap or drop</strong> JSON files here</p>
+            <p>You can select all 30+ files at once</p>
+          </div>
+          <input type="file" id="fIn" accept=".json" multiple style="display:none">
+          <div id="fImpList"></div>
+          <div class="mbar">
+            <p class="minfo">Loaded: <strong id="fIdeas">0</strong> entries from <strong id="fParts">0</strong> participants</p>
+            <button class="btn btn-ghost btn-sm" id="fClearBtn">Clear All</button>
+          </div>
+        </div>
+        <div class="card-foot">
+          <button class="btn btn-success btn-full" id="fExportBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Master Excel
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- MERGED -->
+    <div class="page" id="f-merged">
+      <div class="stats" id="fStats"></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:.75rem">
+        <button class="btn btn-success btn-sm" id="fExportBtn2">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Excel
+        </button>
+      </div>
+      <div id="fList"></div>
+    </div>
+  </div>
+  <nav class="bnav">
+    <button class="nbtn active" id="fnb0">
+      <span class="nbtn-badge" id="fFileBM" style="display:none">0</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Import
+    </button>
+    <button class="nbtn" id="fnb1">
+      <span class="nbtn-badge" id="fBadgeM" style="display:none">0</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Merged
+    </button>
+  </nav>
+</div>
+
+<script>
+(function() {
+"use strict";
+
+// ── STATE
+var pRecs = [];
+var pPhotos = [];
+var MAX_PH = 4;
+var fFiles = [];
+var fMerged = [];
+
+// ── THEME
+var themeRoot = document.documentElement;
+var themeDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+function applyTheme() {
+  themeRoot.setAttribute("data-theme", themeDark ? "dark" : "light");
+  var icon = themeDark
+    ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  document.getElementById("pTheme").innerHTML = icon;
+  document.getElementById("fTheme").innerHTML = icon;
+}
+applyTheme();
+document.getElementById("pTheme").addEventListener("click", function() { themeDark = !themeDark; applyTheme(); });
+document.getElementById("fTheme").addEventListener("click", function() { themeDark = !themeDark; applyTheme(); });
+
+// ── ROLE
+document.getElementById("btnParticipant").addEventListener("click", function() { setRole("p"); });
+document.getElementById("btnFacilitator").addEventListener("click", function() { setRole("f"); });
+document.getElementById("pSwitch").addEventListener("click", switchRole);
+document.getElementById("fSwitch").addEventListener("click", switchRole);
+
+function setRole(r) {
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("appP").classList.toggle("visible", r === "p");
+  document.getElementById("appF").classList.toggle("visible", r === "f");
+}
+function switchRole() {
+  document.getElementById("appP").classList.remove("visible");
+  document.getElementById("appF").classList.remove("visible");
+  document.getElementById("gate").style.display = "";
+}
+
+// ── PARTICIPANT NAVIGATION
+var pPageNames = ["entry", "records", "export"];
+function pGoTo(idx) {
+  pPageNames.forEach(function(name, i) {
+    document.getElementById("p-" + name).classList.toggle("active", i === idx);
+  });
+  for (var i = 0; i < 3; i++) {
+    var nb = document.getElementById("pnb" + i);
+    var dt = document.getElementById("pdt" + i);
+    if (nb) nb.classList.toggle("active", i === idx);
+    if (dt) dt.classList.toggle("active", i === idx);
+  }
+  document.getElementById("pBody").scrollTop = 0;
+  if (idx === 1) pRender();
+  if (idx === 2) updateExpPage();
+}
+document.getElementById("pnb0").addEventListener("click", function() { pGoTo(0); });
+document.getElementById("pnb1").addEventListener("click", function() { pGoTo(1); });
+document.getElementById("pnb2").addEventListener("click", function() { pGoTo(2); });
+document.getElementById("pdt0").addEventListener("click", function() { pGoTo(0); });
+document.getElementById("pdt1").addEventListener("click", function() { pGoTo(1); });
+document.getElementById("pdt2").addEventListener("click", function() { pGoTo(2); });
+
+// ── FACILITATOR NAVIGATION
+function fGoTo(idx) {
+  ["import", "merged"].forEach(function(name, i) {
+    document.getElementById("f-" + name).classList.toggle("active", i === idx);
+  });
+  ["fnb0","fnb1"].forEach(function(id, i) {
+    var el = document.getElementById(id);
+    if (el) el.classList.toggle("active", i === idx);
+  });
+  ["fdt0","fdt1"].forEach(function(id, i) {
+    var el = document.getElementById(id);
+    if (el) el.classList.toggle("active", i === idx);
+  });
+  if (idx === 1) fRender();
+}
+document.getElementById("fnb0").addEventListener("click", function() { fGoTo(0); });
+document.getElementById("fnb1").addEventListener("click", function() { fGoTo(1); });
+document.getElementById("fdt0").addEventListener("click", function() { fGoTo(0); });
+document.getElementById("fdt1").addEventListener("click", function() { fGoTo(1); });
+
+// ── PHOTOS
+var pPhIn = document.getElementById("pPhIn");
+var pDrop = document.getElementById("pDrop");
+pDrop.addEventListener("click", function() { pPhIn.click(); });
+pDrop.addEventListener("keydown", function(e) { if (e.key === "Enter" || e.key === " ") pPhIn.click(); });
+pDrop.addEventListener("dragover", function(e) { e.preventDefault(); pDrop.classList.add("over"); });
+pDrop.addEventListener("dragleave", function() { pDrop.classList.remove("over"); });
+pDrop.addEventListener("drop", function(e) { e.preventDefault(); pDrop.classList.remove("over"); addPhotos(e.dataTransfer.files); });
+pPhIn.addEventListener("change", function(e) { addPhotos(e.target.files); pPhIn.value = ""; });
+
+function addPhotos(files) {
+  var rem = MAX_PH - pPhotos.length;
+  if (!rem) { toast("Max 4 photos allowed.", "error"); return; }
+  var arr = Array.prototype.slice.call(files, 0, rem);
+  arr.forEach(function(f) {
+    if (!f.type.startsWith("image/")) return;
+    if (f.size > 10 * 1024 * 1024) { toast(f.name + " exceeds 10MB.", "error"); return; }
+    pPhotos.push(f);
+  });
+  renderPhotos();
+}
+function renderPhotos() {
+  var g = document.getElementById("pPhGrid");
+  g.innerHTML = "";
+  pPhotos.forEach(function(f, i) {
+    var url = URL.createObjectURL(f);
+    var div = document.createElement("div");
+    div.className = "pthumb";
+    var img = document.createElement("img");
+    img.src = url;
+    img.alt = "Photo " + (i + 1);
+    img.loading = "lazy";
+    img.width = 80;
+    img.height = 80;
+    var btn = document.createElement("button");
+    btn.className = "prm";
+    btn.textContent = "x";
+    btn.setAttribute("aria-label", "Remove photo");
+    btn.setAttribute("data-idx", i);
+    btn.addEventListener("click", function() {
+      var idx = parseInt(this.getAttribute("data-idx"));
+      URL.revokeObjectURL(pPhotos[idx]);
+      pPhotos.splice(idx, 1);
+      renderPhotos();
+    });
+    div.appendChild(img);
+    div.appendChild(btn);
+    g.appendChild(div);
+  });
+}
+
+// ── SAVE ENTRY
+document.getElementById("pSaveBtn").addEventListener("click", pSave);
+document.getElementById("pClearBtn").addEventListener("click", pReset);
+
+function pSave() {
+  var req = [
+    ["pd", "Date"],
+    ["pcat", "Category"],
+    ["ploc", "Location"],
+    ["pobs", "Observation"]
+  ];
+  var ok = true;
+  req.forEach(function(pair) {
+    var el = document.getElementById(pair[0]);
+    el.style.borderColor = "";
+    if (!el.value.trim()) { el.style.borderColor = "var(--err)"; ok = false; }
+  });
+  if (!ok) { toast("Please fill required fields.", "error"); return; }
+
+  var nm = document.getElementById("pName").value.trim() || "Unknown";
+  var dataUrls = [];
+  var proms = pPhotos.map(function(f, i) {
+    return new Promise(function(resolve) {
+      var reader = new FileReader();
+      reader.onload = function(e) { dataUrls[i] = e.target.result; resolve(); };
+      reader.readAsDataURL(f);
+    });
+  });
+  Promise.all(proms).then(function() {
+    var entry = {
+      id: Date.now(),
+      participantName: nm,
+      ref: document.getElementById("pref").value.trim() || ("OBS-" + String(pRecs.length + 1).padStart(3, "0")),
+      date: document.getElementById("pd").value,
+      location: document.getElementById("ploc").value.trim(),
+      category: document.getElementById("pcat").value,
+      priority: document.getElementById("ppri").value,
+      observation: document.getElementById("pobs").value.trim(),
+      rootCause: document.getElementById("proot").value.trim(),
+      impact: document.getElementById("pimp").value.trim(),
+      owner: document.getElementById("pown").value.trim(),
+      recommendation: document.getElementById("prec").value.trim(),
+      status: document.getElementById("psta").value,
+      photos: dataUrls,
+      createdAt: new Date().toISOString()
+    };
+    pRecs.push(entry);
+    pReset();
+    pSync();
+    saveLocal();
+    maybeAutoExport();
+    toast("Entry saved!", "success");
+  });
+}
+
+function pReset() {
+  ["pd","ploc","pcat","ppri","pobs","proot","pimp","pown","prec","psta","pref"].forEach(function(id) {
+    var el = document.getElementById(id);
+    el.value = "";
+    el.style.borderColor = "";
+  });
+  document.getElementById("pd").value = new Date().toISOString().split("T")[0];
+  pPhotos.forEach(function(f) { URL.revokeObjectURL(f); });
+  pPhotos = [];
+  renderPhotos();
+}
+
+function pSync() {
+  var n = pRecs.length;
+  var b = document.getElementById("pBadge");
+  b.textContent = n;
+  b.style.display = n ? "flex" : "none";
+  document.getElementById("pBadgeD").textContent = n;
+}
+
+// ── CLEAR ALL
+document.getElementById("pClearAll").addEventListener("click", function() {
+  if (!pRecs.length) return;
+  if (!confirm("Clear all " + pRecs.length + " entries?")) return;
+  pRecs = [];
+  pSync();
+  pRender();
+  saveLocal();
+  toast("Cleared.", "success");
+});
+
+// ── PARTICIPANT RENDER
+function pRender() {
+  var list = document.getElementById("pList");
+  if (!pRecs.length) {
+    list.innerHTML = '<div class="empty"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p>No entries yet. Go to Add Entry to start.</p></div>';
+    pRStats();
+    return;
+  }
+  list.innerHTML = "";
+  pRecs.forEach(function(r, i) { list.appendChild(makeRecCard(r, i, "p")); });
+  pRStats();
+}
+
+function pRStats() {
+  var s = document.getElementById("pStats");
+  var t = pRecs.length;
+  var easyHigh = pRecs.filter(function(r) { return r.status === "High"; }).length;
+  var easyMed  = pRecs.filter(function(r) { return r.status === "Medium"; }).length;
+  var withPh   = pRecs.filter(function(r) { return r.photos && r.photos.length > 0; }).length;
+  s.innerHTML =
+    '<div class="stat"><div class="sv" style="color:var(--pri)">' + t        + '</div><div class="sl">Total Ideas</div></div>' +
+    '<div class="stat"><div class="sv" style="color:var(--suc)">' + easyHigh + '</div><div class="sl">Easy to Implement</div></div>' +
+    '<div class="stat"><div class="sv" style="color:var(--wrn)">' + easyMed  + '</div><div class="sl">Medium Ease</div></div>' +
+    '<div class="stat"><div class="sv" style="color:var(--inf)">' + withPh   + '</div><div class="sl">With Photos</div></div>';
+}
+
+// ── RECORD CARD (DOM-based, no innerHTML with JS expressions)
+function makeRecCard(r, i, src) {
+  var card = document.createElement("div");
+  card.className = "rcard";
+
+  // Top row
+  var top = document.createElement("div");
+  top.className = "rtop";
+  var topLeft = document.createElement("div");
+  if (src === "f" && r.participantName) {
+    var pname = document.createElement("div");
+    pname.className = "rpname";
+    pname.textContent = r.participantName;
+    topLeft.appendChild(pname);
+  }
+  var ref = document.createElement("div");
+  ref.className = "rref";
+  ref.textContent = r.ref || "--";
+  var dt = document.createElement("div");
+  dt.className = "rdate";
+  dt.textContent = (r.date || "--") + " · " + (r.location || "--");
+  topLeft.appendChild(ref);
+  topLeft.appendChild(dt);
+
+  var chips = document.createElement("div");
+  chips.style.display = "flex";
+  chips.style.gap = ".375rem";
+  chips.style.flexShrink = "0";
+  var priMap = {};
+  var staMap = { High: "c-open", Medium: "c-ip", Low: "c-cl" };
+  if (r.priority) { var pc = document.createElement("span"); pc.className = "chip c-cat"; pc.textContent = r.priority; chips.appendChild(pc); }
+  if (r.status) { var sc = document.createElement("span"); sc.className = "chip " + (staMap[r.status] || "c-oh"); sc.textContent = r.status; chips.appendChild(sc); }
+
+  top.appendChild(topLeft);
+  top.appendChild(chips);
+  card.appendChild(top);
+
+  // Category chips row
+  var crow = document.createElement("div");
+  crow.className = "rchips";
+  if (r.category) { var cc = document.createElement("span"); cc.className = "chip c-cat"; cc.textContent = r.category; crow.appendChild(cc); }
+  
+  card.appendChild(crow);
+
+  // Observation
+  var obs = document.createElement("div");
+  obs.className = "robs";
+  obs.textContent = r.observation || "--";
+  card.appendChild(obs);
+
+  // Footer
+  var foot = document.createElement("div");
+  foot.className = "rfoot";
+
+  var photos = document.createElement("div");
+  photos.className = "rphotos";
+  if (r.photos && r.photos.length) {
+    r.photos.forEach(function(p, pi) {
+      var img = document.createElement("img");
+      img.className = "rpt";
+      img.src = p;
+      img.alt = "Photo " + (pi + 1);
+      img.loading = "lazy";
+      img.addEventListener("click", function() { openModal(r, r.ref || "Entry"); });
+      photos.appendChild(img);
+    });
+  } else {
+    var noP = document.createElement("span");
+    noP.style.fontSize = "var(--xs)";
+    noP.style.color = "var(--fnt)";
+    noP.textContent = "No photos";
+    photos.appendChild(noP);
+  }
+  foot.appendChild(photos);
+
+  var acts = document.createElement("div");
+  acts.className = "ract";
+
+  var viewBtn = document.createElement("button");
+  viewBtn.className = "btn btn-ghost btn-sm";
+  viewBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View';
+  viewBtn.addEventListener("click", function() { openModal(r, r.ref || "Entry"); });
+  acts.appendChild(viewBtn);
+
+  if (src === "p") {
+    var delBtn = document.createElement("button");
+    delBtn.className = "btn btn-danger btn-sm";
+    delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+    delBtn.setAttribute("aria-label", "Delete");
+    delBtn.setAttribute("data-idx", i);
+    delBtn.addEventListener("click", function() {
+      var idx = parseInt(this.getAttribute("data-idx"));
+      if (!confirm("Delete this entry?")) return;
+      pRecs.splice(idx, 1);
+      pSync();
+      pRender();
+      saveLocal();
+      toast("Deleted.", "success");
+    });
+    acts.appendChild(delBtn);
+  }
+
+  foot.appendChild(acts);
+  card.appendChild(foot);
+  return card;
+}
+
+// ── EXPORT PAGE UPDATE
+function updateExpPage() {
+  var nm = document.getElementById("pName").value.trim() || "participant";
+  var fn = nm.toLowerCase().replace(/\s+/g, "-") + "_workshop.json";
+  document.getElementById("expFn").textContent = fn;
+  var cnt = document.getElementById("pExpCount");
+  cnt.textContent = pRecs.length ? (pRecs.length + " entr" + (pRecs.length === 1 ? "y" : "ies") + " ready to export") : "No entries yet.";
+}
+document.getElementById("pName").addEventListener("input", function() { saveLocal();
+  var nm = this.value.trim() || "participant";
+  document.getElementById("expFn").textContent = nm.toLowerCase().replace(/\s+/g, "-") + "_workshop.json";
+});
+
+// ── PARTICIPANT EXPORT
+document.getElementById("pExportBtn").addEventListener("click", function() {
+  if (!pRecs.length) { toast("No entries to export.", "error"); return; }
+  var nm = document.getElementById("pName").value.trim() || "participant";
+  var data = { participantName: nm, exportedAt: new Date().toISOString(), entries: pRecs };
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nm.toLowerCase().replace(/\s+/g, "-") + "_workshop.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  toast("Exported " + pRecs.length + " entries!", "success");
+});
+
+// ── FACILITATOR IMPORT
+var fIn = document.getElementById("fIn");
+var fDropEl = document.getElementById("fDrop");
+fDropEl.addEventListener("click", function() { fIn.click(); });
+fDropEl.addEventListener("keydown", function(e) { if (e.key === "Enter" || e.key === " ") fIn.click(); });
+fDropEl.addEventListener("dragover", function(e) { e.preventDefault(); fDropEl.classList.add("over"); });
+fDropEl.addEventListener("dragleave", function() { fDropEl.classList.remove("over"); });
+fDropEl.addEventListener("drop", function(e) { e.preventDefault(); fDropEl.classList.remove("over"); fLoadFiles(e.dataTransfer.files); });
+fIn.addEventListener("change", function(e) { fLoadFiles(e.target.files); fIn.value = ""; });
+
+function fLoadFiles(files) {
+  Array.prototype.slice.call(files).forEach(function(f) {
+    if (!f.name.endsWith(".json")) { toast(f.name + " is not a JSON file.", "error"); return; }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var data = JSON.parse(e.target.result);
+        var entries = Array.isArray(data) ? data : (data.entries || []);
+        var pn = data.participantName || f.name.replace("_workshop.json", "").replace(/_/g, " ");
+        entries.forEach(function(en) { if (!en.participantName) en.participantName = pn; });
+        var ex = -1;
+        fFiles.forEach(function(fi, i) { if (fi.name === f.name) ex = i; });
+        if (ex >= 0) { fFiles[ex] = { name: f.name, entries: entries, pn: pn, ok: true }; toast(f.name + " replaced.", "info"); }
+        else { fFiles.push({ name: f.name, entries: entries, pn: pn, ok: true }); toast("Loaded " + entries.length + " entries from " + pn, "success"); }
+      } catch(err) {
+        fFiles.push({ name: f.name, entries: [], ok: false });
+        toast(f.name + ": Invalid JSON.", "error");
+      }
+      fRebuild();
+      fRenderImp();
+    };
+    reader.readAsText(f);
+  });
+}
+
+document.getElementById("fClearBtn").addEventListener("click", function() {
+  if (!fFiles.length) return;
+  if (!confirm("Remove all imported files?")) return;
+  fFiles = []; fMerged = [];
+  fRebuild(); fRenderImp();
+  toast("Cleared.", "success");
+});
+
+function fRebuild() {
+  fMerged = [];
+  fFiles.forEach(function(fi) { if (fi.ok) fMerged = fMerged.concat(fi.entries); });
+  var t = fMerged.length;
+  var p = fFiles.filter(function(fi) { return fi.ok; }).length;
+  document.getElementById("fIdeas").textContent = t;
+  document.getElementById("fParts").textContent = p;
+  document.getElementById("fBadgeD").textContent = t;
+  document.getElementById("fBadgeM").textContent = t;
+  document.getElementById("fBadgeM").style.display = t ? "flex" : "none";
+  document.getElementById("fFileBD").textContent = p;
+  document.getElementById("fFileBM").textContent = p;
+  document.getElementById("fFileBM").style.display = p ? "flex" : "none";
+}
+
+function fRenderImp() {
+  var list = document.getElementById("fImpList");
+  list.innerHTML = "";
+  fFiles.forEach(function(fi, i) {
+    var div = document.createElement("div");
+    div.className = "ifile";
+    var icon = document.createElement("span");
+    icon.style.flexShrink = "0";
+    icon.style.color = fi.ok ? "var(--suc)" : "var(--err)";
+    icon.innerHTML = fi.ok
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    var name = document.createElement("span");
+    name.className = "ifname";
+    name.title = fi.name;
+    name.textContent = fi.name;
+    var count = document.createElement("span");
+    if (fi.ok) { count.className = "ifcount"; count.textContent = fi.entries.length + " - " + fi.pn; }
+    else { count.className = "iferr"; count.textContent = "Error"; }
+    var rm = document.createElement("button");
+    rm.className = "btn btn-danger btn-sm";
+    rm.textContent = "x";
+    rm.setAttribute("data-idx", i);
+    rm.addEventListener("click", function() {
+      var idx = parseInt(this.getAttribute("data-idx"));
+      fFiles.splice(idx, 1);
+      fRebuild(); fRenderImp();
+      toast("Removed.", "success");
+    });
+    div.appendChild(icon);
+    div.appendChild(name);
+    div.appendChild(count);
+    div.appendChild(rm);
+    list.appendChild(div);
+  });
+}
+
+// ── FACILITATOR RENDER
+function fRender() {
+  var list = document.getElementById("fList");
+  if (!fMerged.length) {
+    list.innerHTML = '<div class="empty"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><p>Import JSON files to see merged records.</p></div>';
+    fRStats(); return;
+  }
+  list.innerHTML = "";
+  fMerged.forEach(function(r, i) { list.appendChild(makeRecCard(r, i, "f")); });
+  fRStats();
+}
+
+function fRStats() {
+  var s = document.getElementById("fStats");
+  var t = fMerged.length;
+  var parts = [];
+  fMerged.forEach(function(r) { if (parts.indexOf(r.participantName) === -1) parts.push(r.participantName); });
+  var easyHigh = fMerged.filter(function(r) { return r.status === "High"; }).length;
+  var withPh   = fMerged.filter(function(r) { return r.photos && r.photos.length > 0; }).length;
+  var modelsSet = [];
+  fMerged.forEach(function(r) { if (r.category && modelsSet.indexOf(r.category) === -1) modelsSet.push(r.category); });
+  s.innerHTML =
+    '<div class="stat"><div class="sv" style="color:var(--pri)">' + t               + '</div><div class="sl">Total Ideas</div></div>' +
+    '<div class="stat"><div class="sv" style="color:var(--wrn)">' + parts.length    + '</div><div class="sl">Participants</div></div>' +
+    '<div class="stat"><div class="sv" style="color:var(--suc)">' + easyHigh        + '</div><div class="sl">Easy to Implement</div></div>' +
+    '<div class="stat"><div class="sv" style="color:var(--inf)">' + modelsSet.length + '</div><div class="sl">Models Covered</div></div>';
+}
+
+// ── EXPORT EXCEL
+document.getElementById("fExportBtn").addEventListener("click", doExport);
+document.getElementById("fExportBtn2").addEventListener("click", doExport);
+
+function doExport() {
+  if (!fMerged.length) { toast("No records. Import JSON files first.", "error"); return; }
+  var headers = ["#","Participant","Idea ID","Date","Location / Area","Models","Part Category","Idea Details","Basis of Idea / Benchmark","Idea Details","Basis of Idea / Benchmark","Design Change Requirement","Ease of Implementation","Photos","Created At"];
+  var rows = fMerged.map(function(r, i) {
+    return [i+1, r.participantName||"", r.ref||"", r.date||"", r.location||"", r.category||"", r.priority||"", r.observation||"", r.rootCause||"", r.impact||"", r.owner||"", r.recommendation||"", r.status||"", (r.photos||[]).length, r.createdAt ? new Date(r.createdAt).toLocaleString() : ""];
+  });
+  var ws = XLSX.utils.aoa_to_sheet([headers].concat(rows));
+  ws["!cols"] = [{wch:4},{wch:20},{wch:10},{wch:12},{wch:22},{wch:22},{wch:10},{wch:40},{wch:30},{wch:18},{wch:18},{wch:35},{wch:12},{wch:8},{wch:20}];
+  var rng = XLSX.utils.decode_range(ws["!ref"]);
+  for (var C = rng.s.c; C <= rng.e.c; C++) {
+    var a = XLSX.utils.encode_cell({r:0,c:C});
+    if (ws[a]) ws[a].s = {font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"01696F"}},alignment:{horizontal:"center",wrapText:true}};
+  }
+  for (var R = 1; R <= rng.e.r; R++) {
+    for (var CC = rng.s.c; CC <= rng.e.c; CC++) {
+      var addr = XLSX.utils.encode_cell({r:R,c:CC});
+      if (!ws[addr]) continue;
+      if (CC === 6) {
+        var v = ws[addr].v;
+        var fg = v === "High" ? "C0392B" : v === "Medium" ? "E67E22" : v === "Low" ? "27AE60" : "000000";
+        ws[addr].s = {font:{color:{rgb:fg},bold:true},alignment:{vertical:"top",wrapText:true}};
+      } else {
+        ws[addr].s = {alignment:{vertical:"top",wrapText:true}};
+      }
+    }
+  }
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "All Findings");
+
+  var byP = {};
+  fMerged.forEach(function(r) {
+    var pn = r.participantName || "Unknown";
+    if (!byP[pn]) byP[pn] = [];
+    byP[pn].push(r);
+  });
+  Object.keys(byP).forEach(function(pn) {
+    var ents = byP[pn];
+    var sn = pn.slice(0,30).replace(/[\/:*?\[\]]/g, "_");
+    var ph = ["#","Idea ID","Date","Location / Area","Models","Part Category","Idea Details","Basis of Idea / Benchmark","Idea Details","Basis of Idea / Benchmark","Design Change Requirement","Ease of Implementation","Photos"];
+    var pr = ents.map(function(r, i) {
+      return [i+1,r.ref||"",r.date||"",r.location||"",r.category||"",r.priority||"",r.observation||"",r.rootCause||"",r.impact||"",r.owner||"",r.recommendation||"",r.status||"",(r.photos||[]).length];
+    });
+    var pw = XLSX.utils.aoa_to_sheet([ph].concat(pr));
+    pw["!cols"] = [{wch:4},{wch:10},{wch:12},{wch:22},{wch:22},{wch:10},{wch:40},{wch:30},{wch:18},{wch:18},{wch:35},{wch:12},{wch:8}];
+    var ppr = XLSX.utils.decode_range(pw["!ref"]);
+    for (var c = ppr.s.c; c <= ppr.e.c; c++) {
+      var aa = XLSX.utils.encode_cell({r:0,c:c});
+      if (pw[aa]) pw[aa].s = {font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"964219"}},alignment:{horizontal:"center"}};
+    }
+    XLSX.utils.book_append_sheet(wb, pw, sn);
+  });
+
+  var sumRows = [
+    ["Metric","Value"],
+    ["Total Ideas", fMerged.length],
+    ["Unique Participants", Object.keys(byP).length],
+    ["Part Category 1 Count", fMerged.filter(function(r){return r.priority==="Category 1";}).length],
+    ["Part Category 2 Count", fMerged.filter(function(r){return r.priority==="Category 2";}).length],
+    ["Part Category 3 Count", fMerged.filter(function(r){return r.priority==="Category 3";}).length],
+    ["Ease: High", fMerged.filter(function(r){return r.status==="High";}).length],
+    ["Ease: Medium", fMerged.filter(function(r){return r.status==="Medium";}).length],
+    ["Ease: Low", fMerged.filter(function(r){return r.status==="Low";}).length],
+    ["With Photos", fMerged.filter(function(r){return (r.photos||[]).length>0;}).length]
+  ];
+  var sw = XLSX.utils.aoa_to_sheet(sumRows);
+  sw["!cols"] = [{wch:28},{wch:14}];
+  if (sw["A1"]) sw["A1"].s = {font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"01696F"}}};
+  if (sw["B1"]) sw["B1"].s = {font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"01696F"}}};
+  XLSX.utils.book_append_sheet(wb, sw, "Summary");
+
+  var date = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, "Workshop_Master_" + date + ".xlsx");
+  toast("Exported " + fMerged.length + " entries from " + Object.keys(byP).length + " participants!", "success");
+}
+
+// ── MODAL
+document.getElementById("mClose").addEventListener("click", closeModal);
+document.getElementById("modal").addEventListener("click", function(e) { if (e.target === this) closeModal(); });
+document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeModal(); });
+
+function openModal(r, title) {
+  document.getElementById("mTitle").textContent = title || "Entry";
+  var rows = [
+    ["Participant", r.participantName||"--"],
+    ["Date", r.date||"--"],
+    ["Location", r.location||"--"],
+    ["Model", r.category||"--"],
+    ["Part Category", r.priority||"--"],
+    ["Idea Details", r.observation||"--"],
+    ["Basis of Idea / Benchmark", r.rootCause||"--"],
+        ["Owner", r.owner||"--"],
+    ["Design Change Requirement", r.recommendation||"--"],
+    ["Ease of Implementation", r.status||"--"]
+  ];
+  var body = document.getElementById("mBody");
+  body.innerHTML = "";
+  rows.forEach(function(row) {
+    var d = document.createElement("div");
+    d.className = "dr";
+    var label = document.createElement("span");
+    label.className = "dl";
+    label.textContent = row[0];
+    var val = document.createElement("span");
+    val.className = "dv";
+    val.textContent = row[1];
+    d.appendChild(label);
+    d.appendChild(val);
+    body.appendChild(d);
+  });
+  if (r.photos && r.photos.length) {
+    var grid = document.createElement("div");
+    grid.className = "mgrid";
+    r.photos.forEach(function(p, i) {
+      var img = document.createElement("img");
+      img.src = p;
+      img.alt = "Photo " + (i + 1);
+      img.loading = "lazy";
+      grid.appendChild(img);
+    });
+    body.appendChild(grid);
+  }
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+// ── TOAST
+function toast(msg, type) {
+  type = type || "success";
+  var c = document.getElementById("tw");
+  var t = document.createElement("div");
+  t.className = "toast " + type;
+  var icons = {
+    success: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    info: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+  };
+  var span = document.createElement("span");
+  span.textContent = msg;
+  t.innerHTML = icons[type] || icons.info;
+  t.appendChild(span);
+  c.appendChild(t);
+  setTimeout(function() {
+    t.classList.add("out");
+    t.addEventListener("animationend", function() { t.remove(); });
+  }, 3500);
+}
+
+
+// Install prompt
+(function() {
+  var shown = false;
+  var banner = document.getElementById("installBanner");
+  var closeBtn = document.getElementById("installClose");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", function() {
+      if (banner) banner.style.display = "none";
+    });
+  }
+  // Show banner on iOS Safari after 4 seconds if not standalone
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+  if (isIOS && !isStandalone && banner && !shown) {
+    shown = true;
+    setTimeout(function() {
+      banner.style.display = "flex";
+    }, 4000);
+  }
+  // Android/Chrome install prompt
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    if (banner && !shown) {
+      shown = true;
+      banner.querySelector("span").innerHTML = 'Install <strong>WorkshopCapture</strong> as an app for offline use';
+      banner.style.display = "flex";
+      var installBtn = document.createElement("button");
+      installBtn.style.cssText = "background:white;color:var(--pri);border:none;border-radius:6px;padding:.4rem .875rem;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0";
+      installBtn.textContent = "Install";
+      installBtn.addEventListener("click", function() {
+        e.prompt();
+        banner.style.display = "none";
+      });
+      banner.insertBefore(installBtn, closeBtn);
+    }
+  });
+})();
+
+
+// Local persistence + PIN
+var STORAGE_KEY = "workshopcapture_v1";
+var PIN_KEY = "workshopcapture_pin_v1";
+function saveLocal() {
+  try {
+    var data = { pRecs: pRecs, pName: document.getElementById("pName").value || "", themeDark: themeDark };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+function loadLocal() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    pRecs = Array.isArray(data.pRecs) ? data.pRecs : [];
+    document.getElementById("pName").value = data.pName || "";
+    if (typeof data.themeDark === "boolean") { themeDark = data.themeDark; applyTheme(); }
+    pSync();
+    updateExpPage();
+  } catch(e) {}
+}
+function ensurePin() {
+  try {
+    var pin = localStorage.getItem(PIN_KEY);
+    if (!pin) {
+      var first = prompt("Set a 4-digit PIN for this app", "");
+      if (first && /^\d{4}$/.test(first)) localStorage.setItem(PIN_KEY, first);
+      return;
+    }
+    var ok = false;
+    for (var i=0;i<3;i++) {
+      var entered = prompt("Enter 4-digit PIN", "");
+      if (entered === pin) { ok = true; break; }
+    }
+    if (!ok) { alert("Incorrect PIN."); throw new Error("PIN auth failed"); }
+  } catch(e) {}
+}
+window.addEventListener("beforeunload", function(e) {
+  saveLocal();
+  if (pRecs.length) {
+    e.preventDefault();
+    e.returnValue = "You have unsaved workshop data. Export JSON before closing.";
+  }
+});
+function maybeAutoExport() {
+  if (pRecs.length && pRecs.length % 5 === 0) {
+    try {
+      var nm = document.getElementById("pName").value.trim() || "participant";
+      var data = { participantName: nm, exportedAt: new Date().toISOString(), entries: pRecs };
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = nm.toLowerCase().replace(/\s+/g, "-") + "_autosave_" + pRecs.length + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+      toast("Auto-exported backup JSON at " + pRecs.length + " entries.", "info");
+    } catch(e) {}
+  }
+}
+
+// ── INIT
+document.getElementById("pd").value = new Date().toISOString().split("T")[0];
+loadLocal();
+ensurePin();
+
+})();
+</script>
+
+  <!-- Install Banner -->
+  <div id="installBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:var(--pri);color:#fff;padding:.75rem 1rem;font-size:var(--sm);display:flex;align-items:center;gap:.75rem;box-shadow:var(--shmd)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><path d="M12 2v13M7 9l5 5 5-5"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg>
+    <span style="flex:1;line-height:1.4">Add to Home Screen for offline use: tap <strong>Share</strong> then <strong>Add to Home Screen</strong></span>
+    <button id="installClose" style="background:none;border:none;color:#fff;font-size:20px;padding:0 .25rem;cursor:pointer;flex-shrink:0" aria-label="Dismiss">x</button>
+  </div>
+
+<script>
+// PWA Manifest
+(function() {
+  var manifest = {
+    name: "WorkshopCapture",
+    short_name: "WCapture",
+    description: "Workshop observation capture — offline-ready",
+    start_url: "./",
+    display: "standalone",
+    orientation: "portrait-primary",
+    background_color: "#f7f6f2",
+    theme_color: "#01696f",
+    icons: [
+      {
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2301696f'/%3E%3Crect x='96' y='140' width='320' height='40' rx='20' fill='white' opacity='.9'/%3E%3Crect x='96' y='220' width='200' height='40' rx='20' fill='white' opacity='.7'/%3E%3Crect x='96' y='300' width='260' height='40' rx='20' fill='white' opacity='.9'/%3E%3Ccircle cx='380' cy='356' r='60' fill='white' opacity='.95'/%3E%3Cpath d='M355 356l22 22 35-35' stroke='%2301696f' stroke-width='16' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      }
+    ]
+  };
+  var blob = new Blob([JSON.stringify(manifest)], {type: "application/manifest+json"});
+  var url = URL.createObjectURL(blob);
+  document.getElementById("pwa-manifest").setAttribute("href", url);
+})();
+
+// Service Worker (inline as blob)
+if ("serviceWorker" in navigator) {
+  var swCode = [
+    "var CACHE = 'wsc-v1';",
+    "var ASSETS = ['/'];",
+    "self.addEventListener('install', function(e) {",
+    "  e.waitUntil(caches.open(CACHE).then(function(c) { return c.addAll(ASSETS); }));",
+    "  self.skipWaiting();",
+    "});",
+    "self.addEventListener('activate', function(e) {",
+    "  e.waitUntil(caches.keys().then(function(keys) {",
+    "    return Promise.all(keys.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));",
+    "  }));",
+    "  self.clients.claim();",
+    "});",
+    "self.addEventListener('fetch', function(e) {",
+    "  e.respondWith(",
+    "    caches.match(e.request).then(function(r) {",
+    "      return r || fetch(e.request).catch(function() {",
+    "        return caches.match('/');",
+    "      });",
+    "    })",
+    "  );",
+    "});"
+  ].join("\n");
+  var swBlob = new Blob([swCode], {type: "application/javascript"});
+  var swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl, {scope: "./"}).then(function(reg) {
+    console.log("SW registered");
+  }).catch(function(err) {
+    console.log("SW error (expected on file://)", err);
+  });
+}
+</script>
+
+</body>
+</html>
